@@ -131,9 +131,147 @@
       pointer-events: none;
       z-index: 9999;
     }
+
+    /* Certificate modal */
+    .cert-overlay {
+      position: fixed; inset: 0; z-index: 10000;
+      background: rgba(15,15,18,0.7);
+      backdrop-filter: blur(6px);
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.35s ease;
+    }
+    .cert-overlay.open { opacity: 1; pointer-events: auto; }
+    .cert-overlay.open .cert-card { transform: scale(1) rotate(0); opacity: 1; }
+
+    .cert-card {
+      transform: scale(0.85) rotate(-2deg); opacity: 0;
+      transition: all 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Certificate design */
+    .certificate {
+      width: 800px; max-width: 95vw; background: #fffdf8;
+      border: 3px solid #c9a84c;
+      box-shadow: inset 0 0 0 8px #fffdf8, inset 0 0 0 10px #c9a84c, 0 30px 80px rgba(0,0,0,0.25);
+      padding: 56px 64px; text-align: center; position: relative;
+      overflow: hidden;
+    }
+    .certificate::before {
+      content: '';
+      position: absolute; inset: 16px;
+      border: 1.5px solid #dcc77a;
+      border-radius: 4px;
+      pointer-events: none;
+    }
+    .cert-corner {
+      position: absolute; width: 60px; height: 60px;
+      opacity: 0.2;
+    }
+    .cert-corner svg { width: 100%; height: 100%; }
+    .cert-corner.tl { top: 24px; left: 24px; }
+    .cert-corner.tr { top: 24px; right: 24px; transform: scaleX(-1); }
+    .cert-corner.bl { bottom: 24px; left: 24px; transform: scaleY(-1); }
+    .cert-corner.br { bottom: 24px; right: 24px; transform: scale(-1); }
+
+    @keyframes unlockBounce {
+      0%   { transform: scale(0) rotate(-12deg); opacity: 0; }
+      50%  { transform: scale(1.1) rotate(2deg); opacity: 1; }
+      70%  { transform: scale(0.95) rotate(-1deg); }
+      100% { transform: scale(1) rotate(0); opacity: 1; }
+    }
+    .cert-unlock-banner {
+      animation: unlockBounce 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    /* Print styles */
+    @media print {
+      body { background: white !important; }
+      body::before { display: none !important; }
+      #app { display: none !important; }
+      .cert-overlay { display: none !important; }
+      #print-certificate {
+        display: block !important;
+        position: static !important;
+        margin: 0 auto;
+      }
+      #print-certificate .certificate {
+        box-shadow: none;
+        border: 3px solid #c9a84c;
+        max-width: 100%;
+        width: 100%;
+        padding: 48px 56px;
+        page-break-inside: avoid;
+      }
+      .no-print { display: none !important; }
+    }
+    @media not print {
+      #print-certificate { display: none !important; }
+    }
   </style>
 </head>
 <body class="min-h-screen text-ink">
+
+  <!-- Certificate Modal Overlay -->
+  <div id="cert-modal" class="cert-overlay" onclick="closeCertModal(event)">
+    <div class="cert-card">
+      <div class="certificate" id="cert-content">
+        <!-- Corner ornaments -->
+        <div class="cert-corner tl"><svg viewBox="0 0 60 60"><path d="M0,0 L60,0 L60,8 L8,8 L8,60 L0,60 Z" fill="#c9a84c"/><path d="M12,12 L60,12 L60,14 L14,14 L14,60 L12,60 Z" fill="#c9a84c" opacity="0.4"/></svg></div>
+        <div class="cert-corner tr"><svg viewBox="0 0 60 60"><path d="M0,0 L60,0 L60,8 L8,8 L8,60 L0,60 Z" fill="#c9a84c"/><path d="M12,12 L60,12 L60,14 L14,14 L14,60 L12,60 Z" fill="#c9a84c" opacity="0.4"/></svg></div>
+        <div class="cert-corner bl"><svg viewBox="0 0 60 60"><path d="M0,0 L60,0 L60,8 L8,8 L8,60 L0,60 Z" fill="#c9a84c"/><path d="M12,12 L60,12 L60,14 L14,14 L14,60 L12,60 Z" fill="#c9a84c" opacity="0.4"/></svg></div>
+        <div class="cert-corner br"><svg viewBox="0 0 60 60"><path d="M0,0 L60,0 L60,8 L8,8 L8,60 L0,60 Z" fill="#c9a84c"/><path d="M12,12 L60,12 L60,14 L14,14 L14,60 L12,60 Z" fill="#c9a84c" opacity="0.4"/></svg></div>
+
+        <div style="color:#c9a84c; font-size:13px; letter-spacing:6px; text-transform:uppercase; margin-bottom:8px; font-weight:600;">InterviewAce</div>
+        <div style="font-size:11px; color:#b0a78e; letter-spacing:3px; text-transform:uppercase; margin-bottom:28px;">Certification of Achievement</div>
+
+        <div style="width:80px; height:1.5px; background: linear-gradient(90deg, transparent, #c9a84c, transparent); margin:0 auto 28px;"></div>
+
+        <div style="font-family:'DM Serif Display',serif; font-size:36px; color:#0f0f12; margin-bottom:6px;">Certificate of Completion</div>
+        <div style="font-size:14px; color:#8a8680; margin-bottom:28px;">This certificate is proudly presented to</div>
+
+        <div style="font-family:'DM Serif Display',serif; font-size:28px; color:#e85d26; border-bottom:2px solid #e8d5b8; display:inline-block; padding:0 40px 8px; margin-bottom:8px; min-width:300px;" id="cert-name-display">Your Name</div>
+        <div style="font-size:12px; color:#b0a78e; margin-bottom:28px;">Click name to edit</div>
+
+        <div style="font-size:14px; color:#555; line-height:1.7; max-width:520px; margin:0 auto 28px;">
+          For successfully completing the <strong style="color:#0f0f12;">InterviewAce Interview Preparation Program</strong> with a score of
+          <strong style="color:#e85d26;" id="cert-score-display">0%</strong>,
+          demonstrating proficiency in Behavioral, Technical, and Situational interview skills.
+        </div>
+
+        <div style="width:60px; height:1.5px; background: linear-gradient(90deg, transparent, #c9a84c, transparent); margin:0 auto 28px;"></div>
+
+        <div style="display:flex; justify-content:space-between; align-items:flex-end; padding:0 24px;">
+          <div style="text-align:center;">
+            <div style="width:150px; border-bottom:1px solid #d1ccc4; margin-bottom:6px;" id="cert-date-display"></div>
+            <div style="font-size:11px; color:#8a8680; letter-spacing:1px; text-transform:uppercase;">Date</div>
+          </div>
+          <div style="text-align:center;">
+            <div style="font-family:'DM Serif Display',serif; font-size:40px; color:#c9a84c; line-height:1; margin-bottom:-2px;">✦</div>
+            <div style="font-size:10px; color:#c9a84c; letter-spacing:2px; text-transform:uppercase;">Excellence</div>
+          </div>
+          <div style="text-align:center;">
+            <div style="width:150px; border-bottom:1px solid #d1ccc4; margin-bottom:6px; font-family:'DM Serif Display',serif; font-size:14px; color:#0f0f12;">InterviewAce</div>
+            <div style="font-size:11px; color:#8a8680; letter-spacing:1px; text-transform:uppercase;">Issued By</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal buttons -->
+      <div class="flex justify-center gap-3 mt-6 no-print">
+        <button onclick="printCertificate()" class="px-6 py-3 bg-white text-ink rounded-xl font-medium text-sm hover:bg-gray-50 transition-all shadow-lg flex items-center gap-2">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+          Print Certificate
+        </button>
+        <button onclick="closeCertModal(null, true)" class="px-6 py-3 bg-white/20 text-white rounded-xl font-medium text-sm hover:bg-white/30 transition-all backdrop-blur-sm">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden print-only certificate (cloned at print time) -->
+  <div id="print-certificate"></div>
 
   <!-- ==================== STATIC JSON DATA ==================== -->
   <script>
@@ -408,6 +546,22 @@
           Reset
         </button>
       </div>
+      <!-- Certificate unlock banner -->
+      <div id="cert-banner" class="hidden mt-4 pt-4 border-t border-warm">
+        <div class="cert-unlock-banner flex flex-col sm:flex-row items-center justify-between gap-3 bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200/60 rounded-xl px-5 py-4">
+          <div class="flex items-center gap-3">
+            <div class="text-3xl">🎓</div>
+            <div>
+              <div class="font-semibold text-ink text-sm">Certificate Unlocked!</div>
+              <div class="text-xs text-muted">You scored 75% or higher — print your achievement.</div>
+            </div>
+          </div>
+          <button onclick="openCertModal()" class="shrink-0 inline-flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-amber-500 to-orange-500 text-white rounded-xl text-sm font-semibold hover:from-amber-600 hover:to-orange-600 transition-all shadow-md hover:shadow-lg hover:-translate-y-0.5">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+            View &amp; Print Certificate
+          </button>
+        </div>
+      </div>
     </div>
 
     <!-- Category Tabs -->
@@ -494,6 +648,85 @@
       const pct = s.total > 0 ? Math.round((s.correct / s.total) * 100) : 0;
       document.getElementById('score-pct').textContent = pct + '%';
       document.getElementById('score-bar').style.width = pct + '%';
+
+      // Certificate unlock at 75%
+      const totalQuestions = INTERVIEW_DATA.categories.reduce((sum, c) => sum + c.questions.length, 0);
+      const allAnswered = s.total >= totalQuestions;
+      const banner = document.getElementById('cert-banner');
+      if (pct >= 75 && s.total > 0) {
+        banner.classList.remove('hidden');
+      } else {
+        banner.classList.add('hidden');
+      }
+    }
+
+    // ── Certificate Functions ──
+    let certName = 'Your Name';
+
+    function openCertModal() {
+      const s = loadScore();
+      const pct = s.total > 0 ? Math.round((s.correct / s.total) * 100) : 0;
+      const today = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+
+      document.getElementById('cert-score-display').textContent = pct + '%';
+      document.getElementById('cert-date-display').textContent = today;
+      document.getElementById('cert-name-display').textContent = certName;
+      document.getElementById('cert-name-display').onclick = editCertName;
+      document.getElementById('cert-modal').classList.add('open');
+      document.body.style.overflow = 'hidden';
+
+      // Save cert data to localStorage
+      try {
+        localStorage.setItem('interviewace_cert', JSON.stringify({ name: certName, score: pct, date: today }));
+      } catch {}
+    }
+
+    function closeCertModal(e, force) {
+      if (force || (e && e.target === e.currentTarget)) {
+        document.getElementById('cert-modal').classList.remove('open');
+        document.body.style.overflow = '';
+      }
+    }
+
+    function editCertName() {
+      const el = document.getElementById('cert-name-display');
+      const input = document.createElement('input');
+      input.type = 'text';
+      input.value = certName === 'Your Name' ? '' : certName;
+      input.placeholder = 'Enter your full name';
+      input.style.cssText = 'font-family:"DM Serif Display",serif; font-size:28px; color:#e85d26; border:none; border-bottom:2px solid #e85d26; background:transparent; text-align:center; outline:none; width:100%; min-width:300px; padding:0 40px 8px;';
+
+      const finishEdit = () => {
+        certName = input.value.trim() || 'Your Name';
+        el.textContent = certName;
+        el.onclick = editCertName;
+        try {
+          const certData = JSON.parse(localStorage.getItem('interviewace_cert') || '{}');
+          certData.name = certName;
+          localStorage.setItem('interviewace_cert', JSON.stringify(certData));
+        } catch {}
+      };
+
+      input.addEventListener('blur', finishEdit);
+      input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); finishEdit(); } });
+
+      el.textContent = '';
+      el.appendChild(input);
+      el.onclick = null;
+      input.focus();
+    }
+
+    function printCertificate() {
+      // Clone the cert content into the print-only container
+      const printContainer = document.getElementById('print-certificate');
+      const certContent = document.getElementById('cert-content');
+      printContainer.innerHTML = '';
+      const clone = certContent.cloneNode(true);
+      clone.removeAttribute('id');
+      printContainer.appendChild(clone);
+
+      // Trigger print
+      setTimeout(() => window.print(), 150);
     }
 
     // ── Record Answer ──
@@ -750,11 +983,17 @@
       const total = wtQuestions.length;
       const pct = Math.round((correct / total) * 100);
       let msg = pct >= 80 ? "Outstanding! You're well-prepared." : pct >= 50 ? "Good effort — review the areas you missed." : "Keep practicing — revisit the hints and guidance.";
+      const certBtn = pct >= 75 ? `
+        <button onclick="openCertModal()" class="mt-4 inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-amber-500 to-orange-500 text-white rounded-xl text-sm font-semibold hover:from-amber-600 hover:to-orange-600 transition-all shadow-md hover:shadow-lg hover:-translate-y-0.5">
+          <span class="text-lg">🎓</span> View &amp; Print Certificate
+        </button>
+      ` : `<p class="text-xs text-muted mt-3">Score 75% or higher to unlock your certificate.</p>`;
       return `
         <div class="mt-6 p-5 rounded-xl bg-gradient-to-br from-accent/5 to-sage/5 border border-warm text-center">
           <div class="font-display text-3xl mb-1">${correct}/${total}</div>
           <div class="text-sm text-muted mb-2">${pct}% Score</div>
           <p class="text-sm text-ink/70">${msg}</p>
+          ${certBtn}
         </div>
       `;
     }
@@ -776,6 +1015,11 @@
 
     // ── Init ──
     function init() {
+      // Load saved cert name
+      try {
+        const certData = JSON.parse(localStorage.getItem('interviewace_cert') || '{}');
+        if (certData.name) certName = certData.name;
+      } catch {}
       renderScore();
       renderTabs();
       renderQuestions();
