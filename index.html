@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>InterviewAce — Master Your Next Interview</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=IBM+Plex+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"DM Serif Display"', 'serif'],
+            body: ['"IBM Plex Sans"', 'sans-serif'],
+          },
+          colors: {
+            ink: '#0f0f12',
+            parchment: '#faf8f4',
+            warm: '#f5f0e8',
+            accent: '#e85d26',
+            accentDark: '#c94a1a',
+            sage: '#4a7c6f',
+            sageDark: '#3a6259',
+            muted: '#8a8680',
+            card: '#ffffff',
+            overlay: 'rgba(15,15,18,0.6)',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: 'IBM Plex Sans', sans-serif; background: #faf8f4; }
+    .font-display { font-family: 'DM Serif Display', serif; }
+
+    /* Animations */
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes scaleIn {
+      from { opacity: 0; transform: scale(0.92); }
+      to   { opacity: 1; transform: scale(1); }
+    }
+    @keyframes shimmer {
+      0%   { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+    @keyframes pulse-ring {
+      0%   { box-shadow: 0 0 0 0 rgba(232,93,38,0.35); }
+      70%  { box-shadow: 0 0 0 10px rgba(232,93,38,0); }
+      100% { box-shadow: 0 0 0 0 rgba(232,93,38,0); }
+    }
+    .anim-fade-up   { animation: fadeInUp 0.5s ease-out both; }
+    .anim-scale-in   { animation: scaleIn 0.35s ease-out both; }
+    .anim-delay-1   { animation-delay: 0.08s; }
+    .anim-delay-2   { animation-delay: 0.16s; }
+    .anim-delay-3   { animation-delay: 0.24s; }
+    .anim-delay-4   { animation-delay: 0.32s; }
+    .pulse-ring      { animation: pulse-ring 2s infinite; }
+
+    .shimmer-bg {
+      background: linear-gradient(90deg, transparent 30%, rgba(232,93,38,0.08) 50%, transparent 70%);
+      background-size: 200% 100%;
+      animation: shimmer 3s infinite;
+    }
+
+    /* Option button states */
+    .opt-btn {
+      transition: all 0.2s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    .opt-btn::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(135deg, rgba(232,93,38,0.06), transparent);
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+    .opt-btn:hover::before { opacity: 1; }
+    .opt-btn:hover { border-color: #e85d26; transform: translateX(4px); }
+
+    .opt-correct   { background: #ecfdf5 !important; border-color: #4a7c6f !important; color: #3a6259; }
+    .opt-incorrect { background: #fef2f2 !important; border-color: #ef4444 !important; color: #dc2626; }
+
+    /* Progress bar */
+    .progress-fill {
+      transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Tooltip */
+    .hint-box {
+      transition: all 0.3s ease;
+      max-height: 0; opacity: 0; overflow: hidden;
+    }
+    .hint-box.open {
+      max-height: 600px; opacity: 1; padding-top: 1rem; padding-bottom: 1rem;
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #d1ccc4; border-radius: 3px; }
+
+    /* Tab styling */
+    .tab-btn {
+      position: relative;
+      transition: color 0.25s;
+    }
+    .tab-btn::after {
+      content: '';
+      position: absolute; bottom: -2px; left: 0; right: 0;
+      height: 3px; background: #e85d26;
+      transform: scaleX(0);
+      transition: transform 0.25s ease;
+      border-radius: 2px;
+    }
+    .tab-btn.active { color: #e85d26; font-weight: 600; }
+    .tab-btn.active::after { transform: scaleX(1); }
+
+    /* Grain overlay */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 9999;
+    }
+  </style>
+</head>
+<body class="min-h-screen text-ink">
+
+  <!-- ==================== STATIC JSON DATA ==================== -->
+  <script>
+    const INTERVIEW_DATA = {
+      "categories": [
+        {
+          "id": "behavioral",
+          "name": "Behavioral",
+          "icon": "💬",
+          "color": "#e85d26",
+          "questions": [
+            {
+              "id": "b1",
+              "question": "Tell me about a time you handled a conflict with a coworker.",
+              "hint": "Use the STAR method: Situation, Task, Action, Result. Focus on resolution, not blame.",
+              "guidance": "Interviewers want to see emotional intelligence and collaboration skills. Pick a real example where you actively resolved the issue and maintained a professional relationship.",
+              "mcq": {
+                "stem": "Which approach is BEST when answering behavioral conflict questions?",
+                "options": [
+                  "Blame the other person but say you stayed calm",
+                  "Use the STAR method focusing on your actions and the positive outcome",
+                  "Say you've never had a conflict at work",
+                  "Describe the conflict in great detail without mentioning resolution"
+                ],
+                "correct": 1
+              }
+            },
+            {
+              "id": "b2",
+              "question": "Describe a situation where you had to meet a tight deadline.",
+              "hint": "Emphasize your planning, prioritization, and communication under pressure.",
+              "guidance": "Show that you can break down big tasks, communicate proactively with stakeholders, and deliver quality work even when time is limited. Quantify results if possible.",
+              "mcq": {
+                "stem": "What should you highlight when discussing tight deadlines?",
+                "options": [
+                  "How stressed you felt during the process",
+                  "That you skipped quality checks to finish faster",
+                  "Your prioritization strategy and the successful outcome",
+                  "That deadlines are unfair and unrealistic"
+                ],
+                "correct": 2
+              }
+            },
+            {
+              "id": "b3",
+              "question": "Give an example of a time you showed leadership.",
+              "hint": "Leadership isn't just about titles — think about times you influenced, mentored, or took initiative.",
+              "guidance": "Great answers show you stepping up without being asked, rallying a team, or making a tough decision. Include the impact your leadership had on the project or team.",
+              "mcq": {
+                "stem": "Which is the strongest example of leadership in an interview answer?",
+                "options": [
+                  "Telling people what to do because you had a senior title",
+                  "Volunteering to lead a struggling project and improving team morale",
+                  "Working alone to finish everything yourself",
+                  "Avoiding responsibility so others could lead"
+                ],
+                "correct": 1
+              }
+            },
+            {
+              "id": "b4",
+              "question": "Tell me about a time you failed and what you learned.",
+              "hint": "Choose a real failure — but focus 70% of your answer on the lessons and improvements.",
+              "guidance": "Vulnerability + growth mindset is the winning combo. Interviewers aren't looking for perfection; they want to see self-awareness and the ability to iterate. Avoid trivial examples.",
+              "mcq": {
+                "stem": "When discussing a failure, what balance should your answer strike?",
+                "options": [
+                  "100% about the failure details",
+                  "Deny any real failures and pivot to a strength",
+                  "Brief failure context, then emphasize lessons learned and changes made",
+                  "Blame external factors for the failure"
+                ],
+                "correct": 2
+              }
+            }
+          ]
+        },
+        {
+          "id": "technical",
+          "name": "Technical",
+          "icon": "⚙️",
+          "color": "#4a7c6f",
+          "questions": [
+            {
+              "id": "t1",
+              "question": "Explain the difference between REST and GraphQL.",
+              "hint": "Think about data fetching flexibility, over-fetching, endpoints, and use cases.",
+              "guidance": "REST uses multiple endpoints with fixed data structures. GraphQL uses a single endpoint where clients specify exactly what data they need. Discuss trade-offs: REST is simpler for CRUD; GraphQL shines with complex, nested data.",
+              "mcq": {
+                "stem": "What is a key advantage of GraphQL over REST?",
+                "options": [
+                  "GraphQL is always faster than REST",
+                  "Clients can request exactly the data they need, reducing over-fetching",
+                  "GraphQL doesn't require a server",
+                  "REST cannot handle nested data at all"
+                ],
+                "correct": 1
+              }
+            },
+            {
+              "id": "t2",
+              "question": "What is the time complexity of searching in a hash table?",
+              "hint": "Think about average case vs worst case. What causes collisions?",
+              "guidance": "Average case is O(1) due to direct index mapping. Worst case is O(n) when all keys hash to the same bucket (collision). Mention how good hash functions and resizing mitigate this.",
+              "mcq": {
+                "stem": "What is the average time complexity of a hash table lookup?",
+                "options": [
+                  "O(n)",
+                  "O(log n)",
+                  "O(1)",
+                  "O(n log n)"
+                ],
+                "correct": 2
+              }
+            },
+            {
+              "id": "t3",
+              "question": "Describe the concept of closures in JavaScript.",
+              "hint": "A closure is a function that 'remembers' variables from its outer scope even after that scope has finished executing.",
+              "guidance": "Closures are created every time a function is created. They enable data privacy, factory functions, and callbacks. Give a code example like a counter function that maintains state.",
+              "mcq": {
+                "stem": "What does a closure in JavaScript 'close over'?",
+                "options": [
+                  "The global window object only",
+                  "Variables from its own scope only",
+                  "Variables from its outer (enclosing) function's scope",
+                  "All DOM elements on the page"
+                ],
+                "correct": 2
+              }
+            },
+            {
+              "id": "t4",
+              "question": "What are SOLID principles in software design?",
+              "hint": "SOLID = Single Responsibility, Open/Closed, Liskov Substitution, Interface Segregation, Dependency Inversion.",
+              "guidance": "Each principle aims to make code more maintainable and scalable. Be ready to explain each with a simple real-world example. Focus on why they matter, not just definitions.",
+              "mcq": {
+                "stem": "What does the 'S' in SOLID stand for?",
+                "options": [
+                  "Scalable Responsibility Principle",
+                  "Single Responsibility Principle",
+                  "Shared Resource Principle",
+                  "Secure Response Principle"
+                ],
+                "correct": 1
+              }
+            }
+          ]
+        },
+        {
+          "id": "situational",
+          "name": "Situational",
+          "icon": "🧭",
+          "color": "#7c5cbf",
+          "questions": [
+            {
+              "id": "s1",
+              "question": "Your manager asks you to do something you ethically disagree with. What do you do?",
+              "hint": "Show diplomacy, professional courage, and knowledge of escalation paths.",
+              "guidance": "Best answers: (1) Clarify the request to ensure you understand correctly. (2) Express your concern professionally with reasoning. (3) Suggest alternatives. (4) Know when/how to escalate if needed. Never say you'd just comply or immediately quit.",
+              "mcq": {
+                "stem": "What is the best first step when given an ethically questionable task?",
+                "options": [
+                  "Immediately refuse and report to HR",
+                  "Comply without question to avoid conflict",
+                  "Clarify the request and express your concern professionally",
+                  "Ignore it and hope someone else handles it"
+                ],
+                "correct": 2
+              }
+            },
+            {
+              "id": "s2",
+              "question": "You're assigned to a project with unclear requirements. How do you proceed?",
+              "hint": "Demonstrate your ability to seek clarity, ask the right questions, and create structure from ambiguity.",
+              "guidance": "Top candidates thrive in ambiguity. Talk about stakeholder interviews, writing a brief requirements doc, creating prototypes for feedback, and iterating. Show you're proactive, not paralyzed.",
+              "mcq": {
+                "stem": "What's the best approach when project requirements are unclear?",
+                "options": [
+                  "Wait until someone gives you clear instructions",
+                  "Proactively gather requirements from stakeholders and document assumptions",
+                  "Build whatever you think is right without asking questions",
+                  "Complain to management about the lack of clarity"
+                ],
+                "correct": 1
+              }
+            },
+            {
+              "id": "s3",
+              "question": "A teammate is consistently underperforming and it's affecting the team. What do you do?",
+              "hint": "Balance empathy with accountability. Think about private conversations before escalation.",
+              "guidance": "Best approach: Have a private, empathetic conversation first. Offer help or resources. If the issue persists, involve your manager with specific observations (not emotions). Frame it as wanting the team to succeed.",
+              "mcq": {
+                "stem": "What's the most professional first response to a teammate's underperformance?",
+                "options": [
+                  "Report them to the manager immediately",
+                  "Do their work for them to keep the project on track",
+                  "Have a private, empathetic conversation to understand and offer support",
+                  "Publicly call them out in a team meeting"
+                ],
+                "correct": 2
+              }
+            },
+            {
+              "id": "s4",
+              "question": "You receive critical feedback you disagree with. How do you handle it?",
+              "hint": "Show you can separate emotion from information and find the kernel of truth.",
+              "guidance": "Listen actively without being defensive. Ask clarifying questions. Thank the person for their feedback. Reflect on it privately — even feedback you disagree with often contains useful signal. Follow up with specific actions.",
+              "mcq": {
+                "stem": "What's the best immediate reaction to critical feedback you disagree with?",
+                "options": [
+                  "Defend yourself and explain why they're wrong",
+                  "Listen actively, ask clarifying questions, and thank them",
+                  "Ignore it because they clearly don't understand your work",
+                  "Get emotional and leave the conversation"
+                ],
+                "correct": 1
+              }
+            }
+          ]
+        }
+      ],
+      "tips": [
+        "Research the company thoroughly before the interview — know their mission, recent news, and culture.",
+        "Prepare 3-5 STAR stories that can be adapted to multiple behavioral questions.",
+        "Practice answering out loud — thinking an answer is very different from speaking it.",
+        "Ask thoughtful questions at the end — it shows genuine interest and critical thinking.",
+        "Follow up with a personalized thank-you email within 24 hours."
+      ]
+    };
+  </script>
+
+  <!-- ==================== APP ==================== -->
+  <div id="app" class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 pb-20">
+
+    <!-- Header -->
+    <header class="text-center mb-12 anim-fade-up">
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 bg-accent/10 text-accent rounded-full text-sm font-medium mb-6 shimmer-bg">
+        <span>✦</span> Interview Preparation Suite
+      </div>
+      <h1 class="font-display text-5xl sm:text-6xl text-ink leading-tight mb-4">
+        Interview<span class="text-accent">Ace</span>
+      </h1>
+      <p class="text-muted text-lg max-w-xl mx-auto font-light">
+        Practice questions, get expert hints, and test your knowledge with interactive quizzes across key interview categories.
+      </p>
+    </header>
+
+    <!-- Score Dashboard -->
+    <div id="scoreboard" class="anim-fade-up anim-delay-1 mb-10">
+      <div class="bg-card rounded-2xl shadow-sm border border-warm p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div class="flex items-center gap-4">
+          <div class="w-14 h-14 rounded-xl bg-accent/10 flex items-center justify-center text-2xl pulse-ring">🏆</div>
+          <div>
+            <div class="text-sm text-muted font-medium uppercase tracking-wider">Your Score</div>
+            <div class="flex items-baseline gap-2">
+              <span id="score-value" class="font-display text-3xl text-ink">0</span>
+              <span class="text-muted">/</span>
+              <span id="score-total" class="text-muted text-lg">0</span>
+              <span class="text-muted text-sm ml-1">answered</span>
+            </div>
+          </div>
+        </div>
+        <div class="flex items-center gap-3 w-full sm:w-auto">
+          <div class="flex-1 sm:w-48 bg-warm rounded-full h-3 overflow-hidden">
+            <div id="score-bar" class="progress-fill h-full bg-gradient-to-r from-accent to-sage rounded-full" style="width: 0%"></div>
+          </div>
+          <span id="score-pct" class="text-sm font-semibold text-accent min-w-[3rem] text-right">0%</span>
+        </div>
+        <button onclick="resetScore()" class="text-sm text-muted hover:text-accent transition-colors flex items-center gap-1 shrink-0" title="Reset progress">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M1 4v6h6"/><path d="M3.51 15a9 9 0 105.64-12.36L1 10"/></svg>
+          Reset
+        </button>
+      </div>
+    </div>
+
+    <!-- Category Tabs -->
+    <div class="anim-fade-up anim-delay-2 mb-8">
+      <nav id="category-tabs" class="flex gap-1 border-b border-warm pb-0">
+        <!-- Tabs injected by JS -->
+      </nav>
+    </div>
+
+    <!-- Quick Tips -->
+    <div id="tips-panel" class="anim-fade-up anim-delay-3 mb-10 bg-card rounded-2xl shadow-sm border border-warm p-6 hidden">
+      <h3 class="font-display text-xl mb-4 flex items-center gap-2">
+        <span class="text-accent">✦</span> Pro Tips
+      </h3>
+      <div id="tips-list" class="space-y-3"></div>
+    </div>
+
+    <!-- Question Cards -->
+    <div id="question-container" class="space-y-6">
+      <!-- Injected by JS -->
+    </div>
+
+    <!-- Walkthrough Mode -->
+    <div id="walkthrough-panel" class="hidden mt-10">
+      <div class="bg-card rounded-2xl shadow-sm border border-warm overflow-hidden">
+        <div class="bg-gradient-to-r from-accent/5 to-sage/5 px-6 py-4 border-b border-warm flex items-center justify-between">
+          <h3 class="font-display text-xl flex items-center gap-2">
+            <span>📝</span> Quiz Walkthrough
+          </h3>
+          <span id="wt-progress" class="text-sm font-medium text-muted"></span>
+        </div>
+        <div id="wt-body" class="p-6">
+          <!-- Quiz content injected by JS -->
+        </div>
+        <div id="wt-footer" class="px-6 py-4 border-t border-warm flex items-center justify-between">
+          <button id="wt-prev" onclick="wtPrev()" class="px-5 py-2.5 rounded-xl border border-warm text-muted hover:text-ink hover:border-ink/20 transition-all text-sm font-medium">← Previous</button>
+          <button id="wt-next" onclick="wtNext()" class="px-5 py-2.5 rounded-xl bg-accent text-white hover:bg-accentDark transition-all text-sm font-medium shadow-sm">Next →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mode Toggle -->
+    <div class="anim-fade-up anim-delay-4 mt-10 flex justify-center">
+      <button id="mode-toggle" onclick="toggleWalkthrough()" class="group inline-flex items-center gap-3 px-8 py-4 bg-ink text-white rounded-2xl hover:bg-ink/90 transition-all shadow-lg hover:shadow-xl hover:-translate-y-0.5 font-medium">
+        <span id="mode-icon">📝</span>
+        <span id="mode-text">Start Quiz Walkthrough</span>
+        <svg class="w-4 h-4 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== JAVASCRIPT ==================== -->
+  <script>
+    // ── State ──
+    let activeCategory = 'behavioral';
+    let walkthroughActive = false;
+    let wtIndex = 0;
+    let wtQuestions = [];
+    let wtAnswers = {};
+
+    // ── LocalStorage helpers ──
+    function loadScore() {
+      try {
+        const data = JSON.parse(localStorage.getItem('interviewace_score'));
+        return data || { correct: 0, total: 0, answered: {} };
+      } catch { return { correct: 0, total: 0, answered: {} }; }
+    }
+    function saveScore(score) {
+      try { localStorage.setItem('interviewace_score', JSON.stringify(score)); } catch {}
+    }
+    function resetScore() {
+      if (!confirm('Reset all progress? This cannot be undone.')) return;
+      saveScore({ correct: 0, total: 0, answered: {} });
+      renderScore();
+      renderQuestions();
+      if (walkthroughActive) { wtAnswers = {}; wtIndex = 0; renderWalkthrough(); }
+    }
+
+    // ── Score Rendering ──
+    function renderScore() {
+      const s = loadScore();
+      document.getElementById('score-value').textContent = s.correct;
+      document.getElementById('score-total').textContent = s.total;
+      const pct = s.total > 0 ? Math.round((s.correct / s.total) * 100) : 0;
+      document.getElementById('score-pct').textContent = pct + '%';
+      document.getElementById('score-bar').style.width = pct + '%';
+    }
+
+    // ── Record Answer ──
+    function recordAnswer(qid, isCorrect) {
+      const s = loadScore();
+      if (s.answered[qid]) return; // already answered
+      s.answered[qid] = isCorrect ? 'correct' : 'incorrect';
+      s.total++;
+      if (isCorrect) s.correct++;
+      saveScore(s);
+      renderScore();
+    }
+
+    // ── Category Tabs ──
+    function renderTabs() {
+      const nav = document.getElementById('category-tabs');
+      let html = '';
+      INTERVIEW_DATA.categories.forEach(cat => {
+        const isActive = cat.id === activeCategory;
+        html += `<button class="tab-btn px-5 py-3 text-sm ${isActive ? 'active' : 'text-muted hover:text-ink'}" onclick="switchCategory('${cat.id}')">
+          ${cat.icon} ${cat.name}
+        </button>`;
+      });
+      // Add tips tab
+      html += `<button class="tab-btn px-5 py-3 text-sm ${activeCategory === 'tips' ? 'active' : 'text-muted hover:text-ink'}" onclick="switchCategory('tips')">
+        💡 Pro Tips
+      </button>`;
+      nav.innerHTML = html;
+    }
+
+    function switchCategory(id) {
+      activeCategory = id;
+      renderTabs();
+      if (id === 'tips') {
+        document.getElementById('question-container').classList.add('hidden');
+        document.getElementById('tips-panel').classList.remove('hidden');
+        renderTips();
+      } else {
+        document.getElementById('question-container').classList.remove('hidden');
+        document.getElementById('tips-panel').classList.add('hidden');
+        renderQuestions();
+      }
+    }
+
+    // ── Tips ──
+    function renderTips() {
+      const list = document.getElementById('tips-list');
+      list.innerHTML = INTERVIEW_DATA.tips.map((tip, i) => `
+        <div class="flex gap-3 items-start anim-fade-up" style="animation-delay:${i * 0.06}s">
+          <span class="w-7 h-7 rounded-lg bg-accent/10 text-accent flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">${i + 1}</span>
+          <p class="text-ink/80 leading-relaxed">${tip}</p>
+        </div>
+      `).join('');
+    }
+
+    // ── Question Cards ──
+    function renderQuestions() {
+      const cat = INTERVIEW_DATA.categories.find(c => c.id === activeCategory);
+      if (!cat) return;
+      const score = loadScore();
+      const container = document.getElementById('question-container');
+
+      container.innerHTML = cat.questions.map((q, i) => {
+        const answered = score.answered[q.id];
+        return `
+        <div class="bg-card rounded-2xl shadow-sm border border-warm overflow-hidden anim-fade-up" style="animation-delay:${i * 0.08}s">
+          <!-- Question Header -->
+          <div class="p-6 pb-4">
+            <div class="flex items-start justify-between gap-4 mb-4">
+              <div class="flex items-center gap-3">
+                <span class="w-9 h-9 rounded-xl flex items-center justify-center text-white text-sm font-bold" style="background:${cat.color}">${i + 1}</span>
+                <span class="text-xs font-semibold uppercase tracking-wider text-muted">${cat.name} Question</span>
+              </div>
+              ${answered ? `<span class="px-3 py-1 rounded-full text-xs font-semibold ${answered === 'correct' ? 'bg-sage/10 text-sage' : 'bg-red-50 text-red-500'}">${answered === 'correct' ? '✓ Correct' : '✗ Incorrect'}</span>` : ''}
+            </div>
+            <h3 class="font-display text-xl leading-snug text-ink">${q.question}</h3>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="px-6 pb-2 flex flex-wrap gap-2">
+            <button onclick="toggleHint('hint-${q.id}')" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-warm text-sm font-medium text-muted hover:text-accent hover:border-accent/30 transition-all">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+              Hint
+            </button>
+            <button onclick="toggleHint('guide-${q.id}')" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-warm text-sm font-medium text-muted hover:text-sage hover:border-sage/30 transition-all">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg>
+              Guidance
+            </button>
+          </div>
+
+          <!-- Hint Panel -->
+          <div class="px-6">
+            <div id="hint-${q.id}" class="hint-box">
+              <div class="bg-accent/5 border border-accent/10 rounded-xl px-4 py-3">
+                <div class="text-xs font-semibold text-accent uppercase tracking-wider mb-1">💡 Hint</div>
+                <p class="text-ink/70 text-sm leading-relaxed">${q.hint}</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Guidance Panel -->
+          <div class="px-6">
+            <div id="guide-${q.id}" class="hint-box">
+              <div class="bg-sage/5 border border-sage/10 rounded-xl px-4 py-3">
+                <div class="text-xs font-semibold text-sage uppercase tracking-wider mb-1">📘 Guidance</div>
+                <p class="text-ink/70 text-sm leading-relaxed">${q.guidance}</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- MCQ Section -->
+          <div class="px-6 pt-4 pb-6">
+            <p class="text-sm font-semibold text-muted uppercase tracking-wider mb-3">Quick Quiz</p>
+            <p class="text-ink/90 text-sm mb-3 font-medium">${q.mcq.stem}</p>
+            <div class="space-y-2" id="mcq-${q.id}">
+              ${q.mcq.options.map((opt, oi) => `
+                <button
+                  class="opt-btn w-full text-left px-4 py-3 rounded-xl border border-warm text-sm text-ink/80 hover:text-ink ${answered ? (oi === q.mcq.correct ? 'opt-correct' : (answered === 'incorrect' && score.answered[q.id + '_choice'] == oi ? 'opt-incorrect' : '')) : ''}"
+                  onclick="answerMCQ('${q.id}', ${oi}, ${q.mcq.correct})"
+                  ${answered ? 'disabled' : ''}
+                >
+                  <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-warm text-xs font-bold text-muted mr-2">${String.fromCharCode(65 + oi)}</span>
+                  ${opt}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    function toggleHint(id) {
+      const el = document.getElementById(id);
+      el.classList.toggle('open');
+    }
+
+    function answerMCQ(qid, chosen, correct) {
+      const score = loadScore();
+      if (score.answered[qid]) return;
+
+      const isCorrect = chosen === correct;
+      score.answered[qid + '_choice'] = chosen;
+      recordAnswer(qid, isCorrect);
+
+      // Highlight buttons
+      const container = document.getElementById('mcq-' + qid);
+      const buttons = container.querySelectorAll('.opt-btn');
+      buttons.forEach((btn, i) => {
+        btn.disabled = true;
+        if (i === correct) btn.classList.add('opt-correct');
+        else if (i === chosen && !isCorrect) btn.classList.add('opt-incorrect');
+      });
+    }
+
+    // ── Walkthrough Mode ──
+    function toggleWalkthrough() {
+      walkthroughActive = !walkthroughActive;
+      const panel = document.getElementById('walkthrough-panel');
+      const qContainer = document.getElementById('question-container');
+      const modeIcon = document.getElementById('mode-icon');
+      const modeText = document.getElementById('mode-text');
+
+      if (walkthroughActive) {
+        // Gather all MCQs from all categories
+        wtQuestions = [];
+        INTERVIEW_DATA.categories.forEach(cat => {
+          cat.questions.forEach(q => {
+            wtQuestions.push({ ...q, catName: cat.name, catIcon: cat.icon, catColor: cat.color });
+          });
+        });
+        wtIndex = 0;
+        wtAnswers = {};
+        panel.classList.remove('hidden');
+        qContainer.classList.add('hidden');
+        document.getElementById('category-tabs').classList.add('hidden');
+        document.getElementById('tips-panel').classList.add('hidden');
+        modeIcon.textContent = '📋';
+        modeText.textContent = 'Back to Question Cards';
+        renderWalkthrough();
+        panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } else {
+        panel.classList.add('hidden');
+        qContainer.classList.remove('hidden');
+        document.getElementById('category-tabs').classList.remove('hidden');
+        modeIcon.textContent = '📝';
+        modeText.textContent = 'Start Quiz Walkthrough';
+        renderQuestions();
+      }
+    }
+
+    function renderWalkthrough() {
+      const q = wtQuestions[wtIndex];
+      const total = wtQuestions.length;
+      document.getElementById('wt-progress').textContent = `Question ${wtIndex + 1} of ${total}`;
+
+      const answered = wtAnswers[wtIndex] !== undefined;
+      const body = document.getElementById('wt-body');
+
+      body.innerHTML = `
+        <div class="anim-scale-in">
+          <div class="flex items-center gap-2 mb-4">
+            <span class="w-8 h-8 rounded-lg flex items-center justify-center text-white text-sm font-bold" style="background:${q.catColor}">${q.catIcon}</span>
+            <span class="text-xs font-semibold uppercase tracking-wider text-muted">${q.catName}</span>
+          </div>
+          <h4 class="font-display text-lg mb-2 text-ink/70">${q.question}</h4>
+          <p class="text-ink font-medium mb-5">${q.mcq.stem}</p>
+          <div class="space-y-2" id="wt-options">
+            ${q.mcq.options.map((opt, oi) => {
+              let cls = '';
+              if (answered) {
+                if (oi === q.mcq.correct) cls = 'opt-correct';
+                else if (oi === wtAnswers[wtIndex] && oi !== q.mcq.correct) cls = 'opt-incorrect';
+              }
+              return `
+                <button
+                  class="opt-btn w-full text-left px-4 py-3 rounded-xl border border-warm text-sm text-ink/80 hover:text-ink ${cls}"
+                  onclick="wtAnswer(${oi})"
+                  ${answered ? 'disabled' : ''}
+                >
+                  <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-warm text-xs font-bold text-muted mr-2">${String.fromCharCode(65 + oi)}</span>
+                  ${opt}
+                </button>`;
+            }).join('')}
+          </div>
+          ${answered ? `
+            <div class="mt-5 p-4 rounded-xl ${wtAnswers[wtIndex] === q.mcq.correct ? 'bg-sage/5 border border-sage/15' : 'bg-red-50/50 border border-red-100'}">
+              <p class="text-sm font-semibold ${wtAnswers[wtIndex] === q.mcq.correct ? 'text-sage' : 'text-red-500'} mb-1">
+                ${wtAnswers[wtIndex] === q.mcq.correct ? '✓ Correct!' : '✗ Incorrect'}
+              </p>
+              <p class="text-sm text-ink/60">${q.guidance}</p>
+            </div>
+          ` : ''}
+          ${wtIndex === total - 1 && answered ? renderWtSummary() : ''}
+        </div>
+      `;
+
+      // Button states
+      document.getElementById('wt-prev').style.visibility = wtIndex > 0 ? 'visible' : 'hidden';
+      const nextBtn = document.getElementById('wt-next');
+      if (wtIndex === total - 1) {
+        nextBtn.textContent = answered ? 'Finish' : 'Next →';
+        if (answered) nextBtn.onclick = () => toggleWalkthrough();
+      } else {
+        nextBtn.textContent = 'Next →';
+        nextBtn.onclick = wtNext;
+      }
+    }
+
+    function renderWtSummary() {
+      let correct = 0;
+      Object.keys(wtAnswers).forEach(i => {
+        if (wtAnswers[i] === wtQuestions[i].mcq.correct) correct++;
+      });
+      const total = wtQuestions.length;
+      const pct = Math.round((correct / total) * 100);
+      let msg = pct >= 80 ? "Outstanding! You're well-prepared." : pct >= 50 ? "Good effort — review the areas you missed." : "Keep practicing — revisit the hints and guidance.";
+      return `
+        <div class="mt-6 p-5 rounded-xl bg-gradient-to-br from-accent/5 to-sage/5 border border-warm text-center">
+          <div class="font-display text-3xl mb-1">${correct}/${total}</div>
+          <div class="text-sm text-muted mb-2">${pct}% Score</div>
+          <p class="text-sm text-ink/70">${msg}</p>
+        </div>
+      `;
+    }
+
+    function wtAnswer(chosen) {
+      if (wtAnswers[wtIndex] !== undefined) return;
+      wtAnswers[wtIndex] = chosen;
+      const q = wtQuestions[wtIndex];
+      recordAnswer(q.id, chosen === q.mcq.correct);
+      renderWalkthrough();
+    }
+
+    function wtNext() {
+      if (wtIndex < wtQuestions.length - 1) { wtIndex++; renderWalkthrough(); }
+    }
+    function wtPrev() {
+      if (wtIndex > 0) { wtIndex--; renderWalkthrough(); }
+    }
+
+    // ── Init ──
+    function init() {
+      renderScore();
+      renderTabs();
+      renderQuestions();
+    }
+    init();
+  </script>
+
+</body>
+</html>
